@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Who? What? Where? How? Homework Game (to be)</title>
+<meta name="claude:search" content="An interactive English homework game for beginners (A0/A1). Students practise question words Who, What, Where, Where from, How, How old with the verb to be (am/is/are) and all pronouns. Seven levels with matching, multiple choice, sentence building and typing, hints, answers and Ukrainian translations. Like a quiz or worksheet game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#fffaf0;--card:#fdeccd;--chip:#fff;--ink:#1c1b1f;--pink:#a8006a;--blue:#1f5fbf;--ok:#2e9e4f;--okbg:#d8f3df;--bad:#d33a3a;--badbg:#fbdcdc;--line:#e8d3a8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1720;--card:#33283a;--chip:#2a2230;--ink:#f3eef6;--pink:#ff7ac6;--blue:#8db6ff;--ok:#6fe08f;--okbg:#1f3a2a;--bad:#ff8080;--badbg:#44222a;--line:#4a3b55}}
+:root[data-theme="dark"]{--bg:#1b1720;--card:#33283a;--chip:#2a2230;--ink:#f3eef6;--pink:#ff7ac6;--blue:#8db6ff;--ok:#6fe08f;--okbg:#1f3a2a;--bad:#ff8080;--badbg:#44222a;--line:#4a3b55}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 "Fira Sans",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{color:var(--pink);margin:.2em 0;font-size:1.7rem}h2{color:var(--pink);margin:.2em 0}
+button{font:inherit;color:var(--ink);cursor:pointer;border:2px solid var(--line);background:var(--chip);border-radius:14px;padding:10px 16px;transition:transform .1s}
+button:hover:not(:disabled){transform:translateY(-1px)}button:disabled{cursor:default}
+.card{background:var(--card);border-radius:20px;padding:18px;margin:12px 0}
+.prim{background:var(--pink);color:#fff;border-color:var(--pink);font-weight:700}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .prim{color:#1b1720}}
+.stage{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin:8px 0;padding:14px}
+.stage b{display:block}.stage small{opacity:.8}.stage .e{font-size:2rem}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--pink);transition:width .3s}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.q{font-size:1.4rem;font-weight:500;margin:10px 0}
+.opts{display:flex;flex-wrap:wrap;gap:10px}.opts button{flex:1 1 90px;font-size:1.2rem}
+.ok{background:var(--okbg)!important;border-color:var(--ok)!important}.no{background:var(--badbg)!important;border-color:var(--bad)!important}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.fb{margin-top:12px;min-height:1.4em;font-weight:500}.fb.g{color:var(--ok)}.fb.r{color:var(--bad)}.fb.h{color:var(--blue)}
+.zone{min-height:56px;border:2px dashed var(--line);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.zone button{padding:8px 12px}
+input[type=text]{font:inherit;width:100%;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--chip);color:var(--ink)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cols button{display:block;width:100%;margin-bottom:8px;text-align:left;font-size:.95rem}
+.sel{border-color:var(--blue)!important;background:var(--card)!important}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+details{margin-top:8px}summary{cursor:pointer;color:var(--blue);font-weight:700}
+table{border-collapse:collapse;margin-top:6px}td{padding:2px 12px 2px 0}
+.big{font-size:3rem;text-align:center}
+.ua{display:block;font-size:.78em;font-weight:400;opacity:.75}
+.ins{font-size:.95rem;color:var(--blue);font-weight:700;margin-bottom:6px}
+.tr{display:none;font-size:.85em;color:var(--blue);margin-top:4px;font-weight:400}.card.show .tr{display:block}
+.w{border-bottom:2px dashed var(--pink);cursor:help}
+#tip{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--pink);color:#fff;padding:10px 18px;border-radius:14px;z-index:9;font-size:1.1rem;box-shadow:0 4px 14px #0004}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const BE='<table><tr><td>I</td><td><b>am</b></td><td>We</td><td><b>are</b></td></tr><tr><td>You</td><td><b>are</b></td><td>You</td><td><b>are</b></td></tr><tr><td>He / She / It</td><td><b>is</b></td><td>They</td><td><b>are</b></td></tr></table>';
+const M=p=>({t:'m',p}),C=(q,u,a,h)=>({t:'c',q,u,a,h}),O=(s,u)=>({t:'o',s,u}),Y=(q,u,s,h)=>({t:'y',q,u,s,a:[s.toLowerCase().replace(/[.?!]/g,'').replace(/’/g,"'")],h});
+const ST=[
+{n:'Who?',e:'🙋',ua:'Хто?',d:'Who am I? Who is he?',ud:'Питання «Хто?»',tip:'<b>Who</b> = хто. Who + am/is/are + pronoun?'+BE,ut:'Who = хто. Who am I? Who is he/she? Who are you/we/they? Після Who йде am / is / are, потім займенник.',q:[
+M([['Хто я?','Who am I?'],['Хто ти?','Who are you?'],['Хто він?','Who is he?'],['Хто вона?','Who is she?'],['Хто ми?','Who are we?'],['Хто ви?','Who are you?'],['Хто вони?','Who are they?']]),
+C('Who ___ she?','Хто вона?','is'),C('Who ___ I?','Хто я?','am'),C('Who ___ they?','Хто вони?','are'),
+O('Who are we?','Хто ми?'),O('Who is he?','Хто він?'),Y('___ are you?','Хто ти?','Who','Хто = W… (3 letters + 1).')]},
+{n:'What?',e:'📦',ua:'Що?',d:'What is it? What are they? Name, phone',ud:'Питання «Що?»',tip:'<b>What is it?</b> = one thing.<br><b>What are they?</b> = many things.<br><b>What is your name?</b> / <b>What’s your phone number?</b>',ut:'What is it? — один предмет. What are they? — багато предметів. What is your name? — Яке твоє ім’я? What’s = What is.',q:[
+M([['Що це? (один предмет)','What is it?'],['Що це? (багато предметів)','What are they?'],['Яке твоє ім’я?','What is your name?'],['Який твій номер телефону?','What’s your phone number?']]),
+C('What ___ it?','Що це? (один предмет)','is'),C('What ___ they?','Що це? (багато предметів)','are'),C('What ___ your name?','Яке твоє ім’я?','is','“Your name” is one thing → “is”.'),
+O('What is your name?','Яке твоє ім’я?'),O('What are they?','Що це? (багато предметів)'),Y('___ is your phone number?','Який твій номер телефону?','What','Хто = Who. Що = W… ')]},
+{n:'Where?',e:'📍',ua:'Де?',d:'Where am I? Where is he?',ud:'Питання «Де?»',tip:'<b>Where</b> = де. Where + am/is/are + pronoun?',ut:'Where = де. Where am I? Where is he/she/it? Where are you/we/they?',q:[
+M([['Де я?','Where am I?'],['Де ти?','Where are you?'],['Де він?','Where is he?'],['Де вона?','Where is she?'],['Де воно?','Where is it?'],['Де ми?','Where are we?'],['Де ви?','Where are you?'],['Де вони?','Where are they?']]),
+C('Where ___ I?','Де я?','am'),C('Where ___ he?','Де він?','is'),C('Where ___ they?','Де вони?','are'),
+O('Where is it?','Де воно?'),O('Where are we?','Де ми?'),Y('___ is she?','Де вона?','Where','Де = W… (5 letters).')]},
+{n:'Where … from?',e:'🌍',ua:'Звідки?',d:'Where are you from?',ud:'Питання «Звідки?»',tip:'<b>Where + am/is/are + pronoun + from?</b><br>Where are you from? — I am from Ukraine.',ut:'Where … from? = Звідки? Слово from стоїть у кінці: Where are you from?',q:[
+M([['Звідки ти?','Where are you from?'],['Звідки він?','Where is he from?'],['Звідки вона?','Where is she from?'],['Звідки воно?','Where is it from?'],['Звідки ми?','Where are we from?'],['Звідки ви?','Where are you from?'],['Звідки вони?','Where are they from?']]),
+C('Where ___ you from?','Звідки ти?','are'),C('Where ___ she from?','Звідки вона?','is'),C('Where ___ it from?','Звідки воно?','is'),
+O('Where are they from?','Звідки вони?'),O('Where is he from?','Звідки він?'),Y('Where are we ___?','Звідки ми?','from','Звідки = де … ЗВІДКИ → f…m')]},
+{n:'How?',e:'😊',ua:'Як?',d:'How are you? How is she?',ud:'Питання «Як?»',tip:'<b>How</b> = як. How + am/is/are + pronoun?<br>How are you? — I am fine.',ut:'How = як (справи). How are you? How is he/she? How are we/they?',q:[
+M([['Як ти?','How are you?'],['Як він?','How is he?'],['Як вона?','How is she?'],['Як ми?','How are we?'],['Як ви?','How are you?'],['Як вони?','How are they?']]),
+C('How ___ you?','Як ти?','are'),C('How ___ he?','Як він?','is'),C('How ___ they?','Як вони?','are'),
+O('How is she?','Як вона?'),O('How are we?','Як ми?'),Y('___ are you?','Як ти?','How','Як = H… (3 letters).')]},
+{n:'How old?',e:'🎂',ua:'Скільки років?',d:'How old are you?',ud:'Питання «Скільки років?»',tip:'<b>How old</b> = скільки років. How old + am/is/are + pronoun?',ut:'How old = скільки (кому) років. How old is he/she/it? How old are you/we/they?',q:[
+M([['Скільки тобі років?','How old are you?'],['Скільки йому років?','How old is he?'],['Скільки їй років?','How old is she?'],['Скільки йому років? (предмет)','How old is it?'],['Скільки нам років?','How old are we?'],['Скільки вам років?','How old are you?'],['Скільки їм років?','How old are they?']]),
+C('How old ___ you?','Скільки тобі років?','are'),C('How old ___ it?','Скільки йому років? (предмет)','is'),C('How old ___ she?','Скільки їй років?','is'),
+O('How old are they?','Скільки їм років?'),O('How old is he?','Скільки йому років?'),Y('How ___ are we?','Скільки нам років?','old','Старий = o…d')]},
+{n:'Mix: + − ?',e:'🏆',ua:'Мікс: + − ?',d:'Positive, negative, question',ud:'Ствердження, заперечення, питання',tip:'<b>+</b> We are from Ukraine.<br><b>−</b> We are <b>not</b> from Poland.<br><b>?</b> <b>Are</b> we from Ukraine?'+BE,ut:'+ ствердження; − заперечення (not після am/is/are); ? питання (am/is/are на початку).',q:[
+C('I ___ a student.','Я учень.','am'),C('She ___ not from Italy.','Вона не з Італії.','is'),C('___ they from Poland?','Вони з Польщі?','are'),C('We ___ not in the classroom.','Ми не в класі.','are'),C('He ___ ten years old.','Йому десять років.','is'),
+Y('Make it negative: <b>We are in Kyiv.</b>','Зроби заперечення: Ми в Києві.','We are not in Kyiv.','Add “not” after “are”.'),
+Y('Make a question: <b>They are in Kyiv.</b>','Зроби питання: Вони в Києві.','Are they in Kyiv?','Start with “Are”.'),
+O('Where are you from?','Звідки ти?'),O('It is not old.','Воно не старе.')]}
+];
+ST.forEach(S=>S.q.forEach(q=>{if(q.t=='c'){const c=q.q.startsWith('___');q.o=['am','is','are'].map(x=>c?x[0].toUpperCase()+x.slice(1):x);q.a=c?q.a[0].toUpperCase()+q.a.slice(1):q.a}}));
+const $=s=>document.querySelector(s),A=$('#app'),best={};
+const D={"who":"хто","what":"що","where":"де","how old":"скільки років","how":"як","from":"з / звідки","old":"старий; років","name":"ім’я","phone number":"номер телефону","number":"номер","i":"я","you":"ти / ви","he":"він","she":"вона","it":"воно / це","we":"ми","they":"вони","question":"питання","negative":"заперечення","sentence":"речення","verb":"дієслово"};
+const RX=new RegExp('\\b('+Object.keys(D).sort((a,b)=>b.length-a.length).join('|')+')\\b','gi');
+const T=h=>h.split(/(<[^>]+>)/).map((p,i)=>i%2?p:p.replace(RX,m=>`<span class="w" data-u="${D[m.toLowerCase()]}">${m}</span>`)).join('');
+const tr=u=>u?`<span class="tr">🇺🇦 ${u}</span>`:'';
+const INS={c:'Choose am / is / are<span class="ua">Обери am / is / are</span>',o:'Translate: tap the words in order<span class="ua">Переклади: натискай на слова в правильному порядку</span>',y:'Type the missing word<span class="ua">Впиши пропущене слово</span>',yn:'Make it negative (add “not”)<span class="ua">Зроби заперечення (додай “not”)</span>',yq:'Make a question (verb first)<span class="ua">Зроби питання (дієслово на початку)</span>',m:'Tap the Ukrainian question, then its English translation<span class="ua">Натисни українське питання, потім англійський переклад</span>'};
+const tip=document.createElement('div');tip.id='tip';document.body.appendChild(tip);
+document.addEventListener('click',e=>{const w=e.target.closest('.w');if(!w){tip.style.display='none';return}tip.innerHTML=w.textContent+' → <b>'+w.dataset.u+'</b>';tip.style.display='block';say(w.textContent);clearTimeout(tip.t);tip.t=setTimeout(()=>tip.style.display='none',4500)});
+const tg=()=>document.querySelector('.card.k').classList.toggle('show');
+let cur,qi,q,tries,hinted,shown,done,pts,sel,mL,mR,pool,ans,w;
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/\b(is|are)n't\b/g,"$1 not").replace(/\bi'm\b/g,"i am").replace(/\b(he|she|it|what|where|how|who)'s\b/g,"$1 is").replace(/\b(you|we|they)'re\b/g,"$1 are").replace(/[.?!,]/g,"").replace(/\s+/g," ").trim();
+function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function home(){let tot=0,max=0;ST.forEach((s,i)=>{max+=2*s.q.length;tot+=best[i]||0});
+ A.innerHTML=`<h1>❓ Who? What? Where? How?</h1><p>Verb <b>to be</b> (I, you, he, she, it, we, they) · Question words<span class="ua">Дієслово to be · Питальні слова</span></p>
+ <div class="card"><b>Total score / Загалом: ${tot} / ${max} ⭐</b><div class="bar"><i style="width:${tot/max*100}%"></i></div><small>2 ⭐ = correct at once · 1 ⭐ = after a hint or a mistake · 0 ⭐ = answer shown<br>🇺🇦 2⭐ — одразу правильно · 1⭐ — після підказки чи помилки · 0⭐ — відповідь показано</small></div>`+
+ ST.map((s,i)=>`<button class="stage" onclick="start(${i})"><span class="e">${s.e}</span><span><b>Level ${i+1}: ${s.n}</b><small>${s.d}<br>🇺🇦 ${s.ua}: ${s.ud}<br>${best[i]!=null?best[i]+' / '+2*s.q.length+' ⭐':s.q.length+' tasks'}</small></span></button>`).join('')}
+function start(i){cur=i;qi=0;pts=0;next()}
+function next(){q=ST[cur].q[qi];tries=0;hinted=false;shown=false;done=false;sel=null;mL=new Set;mR=new Set;
+ if(q.t=='o'){w=q.s.split(' ');pool=sh(w.map((_,i)=>i));if(pool.join()==w.map((_,i)=>i).join())pool.reverse();ans=[]}
+ if(q.t=='m')q.r=sh(q.p.map((_,i)=>i));draw()}
+function draw(){const S=ST[cur],n=S.q.length;let b='';
+ if(q.t=='c')b=`<div class="ins">${INS.c}</div><div class="q">${T(q.q)}${tr(q.u)}</div><div class="opts">${q.o.map(o=>`<button data-o="${o}" onclick="pick(this)">${o}</button>`).join('')}</div>`;
+ if(q.t=='o')b=`<div class="ins">${INS.o}</div><div class="q">🇺🇦 ${q.u}</div><div class="zone" id="ans"></div><div class="zone" id="pool" style="border-style:solid"></div>`;
+ if(q.t=='y')b=`<div class="ins">${/negative/.test(q.q)?INS.yn:/question/.test(q.q)?INS.yq:INS.y}</div><div class="q">${T(q.q)}${tr(q.u)}</div><input type="text" id="inp" autocomplete="off" autocapitalize="off" placeholder="Type here… / Пиши тут…" onkeydown="if(event.key=='Enter')chk()">`;
+ if(q.t=='m')b=`<div class="ins">${INS.m}</div><div class="cols"><div>${q.p.map((p,i)=>`<button id="L${i}" onclick="ml(${i})">${p[0]}</button>`).join('')}</div><div>${q.r.map(i=>`<button id="R${i}" onclick="mr(${i})">${q.p[i][1]}</button>`).join('')}</div></div>`;
+ const ck=(q.t=='o'||q.t=='y')?`<button class="prim" onclick="chk()">Check ✔<span class="ua">Перевірити</span></button>`:'';
+ A.innerHTML=`<div class="top"><button onclick="home()">← Menu<span class="ua">Меню</span></button><b>Level / Рівень ${cur+1} · ${qi+1}/${n}</b></div><div class="bar"><i style="width:${qi/n*100}%"></i></div>
+ <details><summary>📘 Remember / Пам’ятай</summary><div class="card">${T(S.tip)}<span class="ua" style="margin-top:8px">🇺🇦 ${S.ut}</span></div></details>
+ <div class="card k">${b}<div class="tools">${ck}<button onclick="hint()">💡 Hint<span class="ua">Підказка</span></button><button onclick="showA()">👀 Show answer<span class="ua">Показати відповідь</span></button>${q.t=='c'||q.t=='y'?'<button onclick="tg()">🇺🇦 Translate<span class="ua">Переклад</span></button>':''}</div><div class="fb" id="fb"></div><div class="tools" id="nx"></div></div>`;
+ if(q.t=='o')zones()}
+function fb(t,c){const f=$('#fb');f.className='fb '+c;f.innerHTML=T(t)}
+function hint(){if(done)return;hinted=true;let h;
+ if(q.t=='c'){const m=q.q.match(/\b(I|you|he|she|it|we|they)\b/i),a=q.a.toLowerCase();h=q.h||`With “${m[1].toLowerCase()}” we use “${a}”.<span class="ua">З «${m[1].toLowerCase()}» вживаємо «${a}».</span>`}
+ if(q.t=='o'){const f=q.s.split(' ');h=`Start with “${f[0]}”. The sentence has ${f.length} words.<span class="ua">Починай зі слова «${f[0]}». У реченні слів: ${f.length}.</span>`}
+ if(q.t=='y')h=(q.h||'')+` Starts with “${q.s[0]}”.<span class="ua">Починається з «${q.s[0]}».</span>`;
+ if(q.t=='m'){const i=[...q.p.keys()].find(i=>!mL.has(i)),p=q.p[i];h=`Try “${p[0]}”: it starts with “${p[1].split(' ')[0]}” and has ${p[1].split(' ').length} words.<span class="ua">Спробуй «${p[0]}»: починається з «${p[1].split(' ')[0]}», слів: ${p[1].split(' ').length}.</span>`}
+ fb('💡 '+h,'h')}
+function finish(good){done=true;const p=shown?0:(tries||hinted)?1:2,e=p==2?'⭐⭐':p==1?'⭐':'';pts+=p;
+ fb(good+' '+(shown?'<span class="ua">Подивись і запам’ятай 👀</span>':'You got '+e+'<span class="ua">Ти отримав(ла) '+e+'</span>'),'g');
+ const last=qi==ST[cur].q.length-1;$('#nx').innerHTML=`<button class="prim" onclick="${last?'end()':'qi++;next()'}">${last?'Finish 🏁 <span class="ua">Завершити</span>':'Next → <span class="ua">Далі</span>'}</button>`+(q.s?`<button onclick="say(q.s)">🔊 Listen</button>`:'')}
+function bad(m,u){tries++;fb('❌ '+m+'<span class="ua">'+u+'</span>','r')}
+function pick(b){if(done||b.disabled)return;if(b.dataset.o==q.a){b.classList.add('ok');document.querySelectorAll('.opts button').forEach(x=>x.disabled=true);finish('✅ '+T(q.q.replace('___','<b>'+q.a+'</b>'))+'<span class="ua">Правильно!</span>');say(q.q.replace('___',q.a))}else{b.classList.add('no','shake');b.disabled=true;bad('Not this one. Try again or tap 💡 Hint.','Не те. Спробуй ще або натисни «Підказка».')}}
+function zones(){$('#ans').innerHTML=ans.map(i=>`<button onclick="mv(${i},0)">${w[i]}</button>`).join('');$('#pool').innerHTML=pool.map(i=>`<button onclick="mv(${i},1)">${w[i]}</button>`).join('')}
+function mv(i,a){if(done)return;if(a){pool=pool.filter(x=>x!=i);ans.push(i)}else{ans=ans.filter(x=>x!=i);pool.push(i)}zones()}
+function chk(){if(done)return;
+ if(q.t=='o'){if(!ans.length)return fb('Tap the words first 👆<span class="ua">Спочатку натисни на слова.</span>','h');if(ans.map(i=>w[i]).join(' ')==q.s){$('#ans').classList.add('ok');finish('✅ '+q.s)}else{$('#ans').classList.add('shake');setTimeout(()=>$('#ans')&&$('#ans').classList.remove('shake'),400);bad('Not yet. Check the order, or tap 💡 Hint.','Ще ні. Перевір порядок слів або натисни «Підказка».')}}
+ if(q.t=='y'){const v=$('#inp');if(!norm(v.value))return;const ok=norm(v.value)==norm(q.s.includes('_')?q.s:q.s)||q.a.includes(norm(v.value));if(ok){v.classList.add('ok');v.disabled=true;finish('✅ '+q.s)}else{v.classList.add('shake');setTimeout(()=>v.classList.remove('shake'),400);bad('Not yet. Read the task again or tap 💡 Hint.','Ще ні. Прочитай завдання ще раз або натисни «Підказка».')}}}
+function showA(){if(done)return;shown=true;
+ if(q.t=='c'){document.querySelectorAll('.opts button').forEach(b=>{b.disabled=true;if(b.dataset.o==q.a)b.classList.add('ok')});finish('👀 <b>'+q.q.replace('___',q.a)+'</b>')}
+ if(q.t=='o'){w=q.s.split(' ');ans=w.map((_,i)=>i);pool=[];zones();$('#ans').classList.add('ok');finish('👀 <b>'+q.s+'</b>')}
+ if(q.t=='y'){const v=$('#inp');v.value=q.s;v.disabled=true;v.classList.add('ok');finish('👀 <b>'+q.s+'</b>')}
+ if(q.t=='m'){q.p.forEach((p,i)=>{$('#L'+i).classList.add('ok');$('#R'+i).classList.add('ok');$('#L'+i).disabled=$('#R'+i).disabled=true});finish('👀 Study the pairs!')}}
+function ml(i){if(done||mL.has(i))return;document.querySelectorAll('[id^=L]').forEach(b=>b.classList.remove('sel'));sel=i;$('#L'+i).classList.add('sel')}
+function mr(j){if(done||mR.has(j))return;if(sel==null)return fb('Tap a Ukrainian question first 👈<span class="ua">Спочатку натисни українське питання.</span>','h');
+ if(q.p[sel][1]==q.p[j][1]){mL.add(sel);mR.add(j);[$('#L'+sel),$('#R'+j)].forEach(b=>{b.classList.remove('sel');b.classList.add('ok');b.disabled=true});say(q.p[j][1]);fb('✅ '+q.p[sel][0]+' = '+q.p[j][1],'g');sel=null;if(mL.size==q.p.length)finish('🎉 All matched!<span class="ua">Усе правильно!</span>')}
+ else{const b=$('#R'+j);b.classList.add('no','shake');setTimeout(()=>b.classList.remove('no','shake'),500);bad('Not a match. Try again or tap 💡 Hint.','Не пара. Спробуй ще або натисни «Підказка».')}}
+function end(){const S=ST[cur],max=2*S.q.length,r=pts/max;best[cur]=Math.max(best[cur]||0,pts);
+ A.innerHTML=`<div class="card"><div class="big">${r>.8?'🏆':r>.5?'🎉':'💪'}</div><h2 style="text-align:center">Level ${cur+1} finished!<span class="ua">Рівень завершено!</span></h2><p style="text-align:center;font-size:1.4rem"><b>${pts} / ${max} ⭐</b></p><p style="text-align:center">${r>.8?'Excellent work! / Чудово!':r>.5?'Good job! Try again for more stars. / Добре! Спробуй ще раз.':'Nice try! Use the hints. / Гарна спроба! Користуйся підказками.'}</p>
+ <div class="tools" style="justify-content:center"><button onclick="start(${cur})">🔁 Play again <span class="ua">Ще раз</span></button>${cur<ST.length-1?`<button class="prim" onclick="start(${cur+1})">Next level → <span class="ua">Наступний рівень</span></button>`:''}<button onclick="home()">Menu <span class="ua">Меню</span></button></div></div>`}
+home();
+</script>
+</body>
+</html>
